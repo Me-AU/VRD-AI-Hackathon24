@@ -1,147 +1,93 @@
-![alt text](assets/Banner.png)
-
 # VisionRD AI Hackathon 2024 🧠💻
 
-Welcome to the **VisionRD AI Hackathon 2024** repository! This repo contains all the scripts, architectures, and utilities you'll need to build powerful AI models during the hackathon.
+## My contribution · Testing short clips in a training batch
 
----
+When two clips share a batch, how does the model know where the shorter one ends? I added a [test notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) to exercise the [team’s framewise action loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py). My [notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb) connects padded batches to a small temporal convolution network.
+
+[![Clip A has three labeled frames. Clip B has two, with its third position masked out and its target set to minus 100.](https://raw.githubusercontent.com/Me-AU/engineering-case-studies/main/assets/action-segmentation-batch.png)](https://github.com/Me-AU/engineering-case-studies/blob/main/cases/action-segmentation-batching.md)
+
+For the unwarped example, clip B has targets `[0, 1, -100]` and mask `[1, 1, 0]` for each class. The zero in the mask marks padding. The loss ignores target `-100` so the padded frame cannot count as an action.
+
+### Reproduce the boundary check
+
+Run the [standalone CPU check](check_action_batch.py) from the repository root. It generates features and labels in a temporary directory. The tested environment used Python 3.12, CPU PyTorch 2.2.2, NumPy 1.26.4 and SciPy 1.15.2. No video, dataset or model download is needed for the check.
+
+```sh
+python check_action_batch.py
+```
+
+- **Equal and unequal lengths.** The script runs the loader with and without time warping. It checks the feature shape `(2, 2048, 3)`, target shape `(2, 3)`, mask shape `(2, 2, 3)`, valid classes and padding. Time warping can change which labels appear in valid positions.
+- **Training step.** A separate one-layer CPU example takes a gradient step on the unwarped batch. I also reran the original notebook for one epoch using generated features, temporary paths and CPU execution. Both runs produced finite loss and changed weights.
+- **Failure case.** Give the loader three feature frames but only two labels for the longer clip. With both target sequences now two positions long, the loader allocates too little space and raises a size error. The check passes when it reproduces this failure.
+
+These checks cover input preparation and the training interface. They provide no measure of segmentation accuracy on real videos. [Read the illustrated batching case](https://github.com/Me-AU/engineering-case-studies/blob/main/cases/action-segmentation-batching.md).
+
+## Original hackathon materials
+
+The [VisionRD team](https://github.com/visionrd-ai/AI-Hackathon24) provided the underlying project, including the loader and backbone implementations.
+
+![VisionRD AI Hackathon banner](assets/Banner.png)
+
+The original repository includes data loaders, backbone architectures and visualization tools. The paths below reflect this fork. The CPU example above works without the full hackathon setup.
 
 ## 🏗️ Repository Structure
-```plaintext
 
-VisionRD-AI-Hackathon-2024/
-│
-├── data/                         # Place datasets here
-├── arches/backbone               # Backbone architectures (ResNet, RegNet, DLA)
-├── utils/                        # Utility scripts for data visualization and model visualization
-├── requirements.txt              # Python dependencies
-└── main.py                       # Entry point script            
+- [Backbone modules](arch/backbone) implement the network architectures.
+- [Data loaders](dataloader) prepare frame sequences and detection examples.
+- [Utilities](utils) support visualization and annotation conversion.
+- [Requirements](requirements.txt) list the original project dependencies.
 
-```
----
-
-<div style="display: flex; align-items: center;">
-
-<div style="flex: 1; padding-right: 10px;">
-  
 ### Dataset: GTEA (Georgia Tech Egocentric Activity)
 
-The **Georgia Tech Egocentric Activities (GTEA)** dataset contains seven types of daily activities, such as making a sandwich, tea, or coffee. Each activity is performed by four different people, resulting in a total of 28 videos. 
-
 #### Key Details:
-- **Number of Videos:** 28
-- **Activity Types:** Seven types of daily tasks.
-- **Annotations:** Approximately 20 fine-grained action instances per video (e.g., *take bread*, *pour ketchup*).
-- **Duration per Video:** ~1 minute.
 
-For more details, refer to the GTEA dataset [website](https://sites.google.com/view/gtea/). Videos should be downloaded separately as instructed.
+The original project uses footage of activities such as making tea or preparing a sandwich. For the real data, consult the [GTEA dataset site](https://sites.google.com/view/gtea/) and follow the provider’s access and usage terms.
 
-1. **Download the dataset** using the commands provided.
-
-label link : [labels](https://drive.google.com/drive/folders/1WLRThi__ScZdeQQfCOfNDL5xpvo-YUd4?usp=sharing)
-   
-a) Frames
-```bash
-curl --header 'Host: drive.usercontent.google.com' --header 'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' --header 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7' --header 'Accept-Language: en-US,en;q=0.9' --header 'Cookie: SID=g.a000qwiaJlolXbhN11L5-H1WXFBFzNWynLvRmc36IuMnFeHFcQcJUeTloFCEe7csMRCAC79wYAACgYKAdISARESFQHGX2Mi8kfom36lGieNggp7k9XZ-hoVAUF8yKrR74DzXMHxwXbiw_sJM9GQ0076; __Secure-1PSID=g.a000qwiaJlolXbhN11L5-H1WXFBFzNWynLvRmc36IuMnFeHFcQcJqvTk_JbtNxTJMaSJW9bPYgACgYKAdYSARESFQHGX2MiP_vO50mk522Qiv_a8jBmWRoVAUF8yKp2syVnKs000m6difZzdaM40076; __Secure-3PSID=g.a000qwiaJlolXbhN11L5-H1WXFBFzNWynLvRmc36IuMnFeHFcQcJlKkmlLflGfj00nLkQ4lskQACgYKASISARESFQHGX2Miv7f-atLek2THp1522xvB9BoVAUF8yKrdcBFMxgrssRFQGuS6MA1y0076; HSID=ArsKQ29liLTmosFId; SSID=ADAcNUyjTopvSdCpp; APISID=xumKUawauVNa1nL7/AIlYQ2yCpFALNogGh; SAPISID=JiK0-V6SMLHT5NzR/ArS3sFRHrpOhbnrug; __Secure-1PAPISID=JiK0-V6SMLHT5NzR/ArS3sFRHrpOhbnrug; __Secure-3PAPISID=JiK0-V6SMLHT5NzR/ArS3sFRHrpOhbnrug; AEC=AZ6Zc-V0Yh-_mNLx4X_bEXoJHzh2rp2To3AGDpFWQLnCinZEqdQ0RVviDw; NID=519=to_AOBz2J2hHPmOnN4KbxKj9t-d1iwLTE7hwf1SmylwxS2tvXAneWtEAI6sLeUANqRTgP5VxkxXvE9eDT3kKUubzSBh1x7A2ysD_btdXqfOakBlHw20gxiiTqhF7iVGLARDlfff8nyrRflGbc7TiLLKl5baCUCVV-g-hY28CY6E3k400fE3-07L4t0EvZEtXnya1nUBXQ3Z9j83hRCSWiihEqhGsVt0mPJy7u73RXu_Yt-D3qtCM-iEkMUrXeBk5W6gJj6zLVTeSENXINxjr3m2V_kx5hyCxhni3oZo0vUr2E7s9ATEGBr2vEOQ9UAWHIE0V6JLofi6exSzoaq60MIYo0izSeglbH0GK6VTTc8X3ZisS3rJ2rliWBgT0hZA4v6VDI2OdCNgOJ3jKbqPwLRTCfUdpe6yCo7cLl8jZa37vp8tf7txzO2KrP9Y4eHZJMIseVrNRRFjVJaprP481bDrrDAawEacLRXPplIp0JQwBY8i0m-f7E_U7rXdrhs8azp0OM7xC_xHK6FX_NecY1iGFH81YpjjMgNvwpbHOupasPRZf70BnRGsWVNgOdO9CWdE0wZH3iR46BVcilzAW4N7GzsAuKslXdthss_UIAnr2Lrl6np_K_gCWyuAGXpZcEpdwyQk25DyKSh-tR6w_Nd3yF0pgt9z-58sdu9JzAfkHXH9gxSmojAjLaO8UtzFhph-4V0B3qvSouKam-uV5PUmgKVD7aoW5dvDmisHRsdCWBM7AIgns5SEbIzLmmXNu7vCVO3IRLP8SyS8V; __Secure-1PSIDTS=sidts-CjIBQT4rX2CRK8ZeyTUVRg1saJAdlX2-RLtRCfSHkYHjnbdmadegdLYN6EP1jq3QIc6iChAA; __Secure-3PSIDTS=sidts-CjIBQT4rX2CRK8ZeyTUVRg1saJAdlX2-RLtRCfSHkYHjnbdmadegdLYN6EP1jq3QIc6iChAA; SIDCC=AKEyXzX-yTKAG5k1icMDKndnB0MDZGUU5EqWF8RCg6rWHMkEUMOPN51kjDXUDO1J0q0PKIjCQvCW; __Secure-1PSIDCC=AKEyXzXRoAUCLz2iqfPxSMl6FtOCM7v9eqi_qsk_bHQyr6CtS91CM7OiZfhsx_ncJt6y-Dhp7pZU; __Secure-3PSIDCC=AKEyXzViASQNpxyUmccl1glKNuAipByrPa7iPGL_zqhJoAQBiO3E4iUb2377EYQrc9AZhuENvzc' --header 'Connection: keep-alive' 'https://drive.usercontent.google.com/download?id=1cfz-3DCa9rAIc-K4ySWghzbw9_wsdOUl&export=download&authuser=0&confirm=t&uuid=362fe57f-e601-4409-beea-c01bf704c262&at=APvzH3ph5zW3VsmETSVJVpGAGI7F:1733506309283' -L -o 'gtea_png.zip'
-```
-b) XML labels
-```bash
-curl --header 'Host: drive.usercontent.google.com' --header 'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' --header 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7' --header 'Accept-Language: en-US,en;q=0.9' --header 'Cookie: SID=g.a000qwiaJlolXbhN11L5-H1WXFBFzNWynLvRmc36IuMnFeHFcQcJUeTloFCEe7csMRCAC79wYAACgYKAdISARESFQHGX2Mi8kfom36lGieNggp7k9XZ-hoVAUF8yKrR74DzXMHxwXbiw_sJM9GQ0076; __Secure-1PSID=g.a000qwiaJlolXbhN11L5-H1WXFBFzNWynLvRmc36IuMnFeHFcQcJqvTk_JbtNxTJMaSJW9bPYgACgYKAdYSARESFQHGX2MiP_vO50mk522Qiv_a8jBmWRoVAUF8yKp2syVnKs000m6difZzdaM40076; __Secure-3PSID=g.a000qwiaJlolXbhN11L5-H1WXFBFzNWynLvRmc36IuMnFeHFcQcJlKkmlLflGfj00nLkQ4lskQACgYKASISARESFQHGX2Miv7f-atLek2THp1522xvB9BoVAUF8yKrdcBFMxgrssRFQGuS6MA1y0076; HSID=ArsKQ29liLTmosFId; SSID=ADAcNUyjTopvSdCpp; APISID=xumKUawauVNa1nL7/AIlYQ2yCpFALNogGh; SAPISID=JiK0-V6SMLHT5NzR/ArS3sFRHrpOhbnrug; __Secure-1PAPISID=JiK0-V6SMLHT5NzR/ArS3sFRHrpOhbnrug; __Secure-3PAPISID=JiK0-V6SMLHT5NzR/ArS3sFRHrpOhbnrug; AEC=AZ6Zc-V0Yh-_mNLx4X_bEXoJHzh2rp2To3AGDpFWQLnCinZEqdQ0RVviDw; NID=519=to_AOBz2J2hHPmOnN4KbxKj9t-d1iwLTE7hwf1SmylwxS2tvXAneWtEAI6sLeUANqRTgP5VxkxXvE9eDT3kKUubzSBh1x7A2ysD_btdXqfOakBlHw20gxiiTqhF7iVGLARDlfff8nyrRflGbc7TiLLKl5baCUCVV-g-hY28CY6E3k400fE3-07L4t0EvZEtXnya1nUBXQ3Z9j83hRCSWiihEqhGsVt0mPJy7u73RXu_Yt-D3qtCM-iEkMUrXeBk5W6gJj6zLVTeSENXINxjr3m2V_kx5hyCxhni3oZo0vUr2E7s9ATEGBr2vEOQ9UAWHIE0V6JLofi6exSzoaq60MIYo0izSeglbH0GK6VTTc8X3ZisS3rJ2rliWBgT0hZA4v6VDI2OdCNgOJ3jKbqPwLRTCfUdpe6yCo7cLl8jZa37vp8tf7txzO2KrP9Y4eHZJMIseVrNRRFjVJaprP481bDrrDAawEacLRXPplIp0JQwBY8i0m-f7E_U7rXdrhs8azp0OM7xC_xHK6FX_NecY1iGFH81YpjjMgNvwpbHOupasPRZf70BnRGsWVNgOdO9CWdE0wZH3iR46BVcilzAW4N7GzsAuKslXdthss_UIAnr2Lrl6np_K_gCWyuAGXpZcEpdwyQk25DyKSh-tR6w_Nd3yF0pgt9z-58sdu9JzAfkHXH9gxSmojAjLaO8UtzFhph-4V0B3qvSouKam-uV5PUmgKVD7aoW5dvDmisHRsdCWBM7AIgns5SEbIzLmmXNu7vCVO3IRLP8SyS8V; __Secure-1PSIDTS=sidts-CjIBQT4rX2CRK8ZeyTUVRg1saJAdlX2-RLtRCfSHkYHjnbdmadegdLYN6EP1jq3QIc6iChAA; __Secure-3PSIDTS=sidts-CjIBQT4rX2CRK8ZeyTUVRg1saJAdlX2-RLtRCfSHkYHjnbdmadegdLYN6EP1jq3QIc6iChAA; SIDCC=AKEyXzWpuKJdT1yREuvdwKp2hOKK2ui4H0I4xASClxxLezWDJoraKLx8y9kSPeXpsH02w0cnhUS3; __Secure-1PSIDCC=AKEyXzU5I5o6uD8SvV4bC-TPpH66_54MOv4mqIfdHf2DMLeKfmznXBGX-lHRiNhLCp_HoQuo5kSG; __Secure-3PSIDCC=AKEyXzUXe5A798ZzMarha0Zg1UHF2vBpKW8UczSciQTUXWHV5vJQkTbib_F7bQSJ9qcIUV0mx90' --header 'Connection: keep-alive' 'https://drive.usercontent.google.com/download?id=13yj_cO8NcOZ0Xv_9xXH_jI0dkCEOGVd8&export=download&authuser=0&confirm=t&uuid=f6910056-00ea-4a26-ba62-3e02c566c963&at=APvzH3r2rFJQat0HDzSvxNhJw8PR:1733506385067' -L -o 'xml_labels.zip'
-
-```
-3. Place the data files in the `data/` folder.
-
-</div>
-
-<div style="flex: 1;">
-  <img src="assets/dataset.jpg" alt="Dataset Image" style="max-width: 100%; height: auto;">
-</div>
-
-</div>
-
-
-
----
+![Example from the hackathon dataset guide](assets/dataset.jpg)
 
 ## 📜 Backbones and Architectures
 
-The `arches/` directory contains subfolders for various backbone architectures. These backbones are modular and can be utilized for a wide range of AI applications, including action recognition.
-
 ### Available Architectures
+
 #### ResNet
-- **Variants:** ResNet-18, ResNet-34, ResNet-50, ResNet-101
-- Description: ResNet (Residual Networks) introduces skip connections to solve the vanishing gradient problem, enabling the training of deeper networks. 
+
+[Residual networks](arch/backbone/resnet.py) use skip connections between layers.
 
 #### RegNet
-- **Variants:** RegNet-40, RegNet-80, RegNet-160, RegNet-320
-- Description: RegNet (Regular Networks) optimizes network design by varying the depth and width of layers, resulting in efficient architectures.
+
+[RegNet](arch/backbone/regnet.py) varies the depth and width of network stages.
 
 #### DLA (Deep Layer Aggregation)
-- **Variants:** DLA-34, DLA-46, DLA-60, DLA-102
-- Description: DLA combines information across layers in a hierarchical manner, improving feature aggregation and task performance.
 
+[DLA](arch/backbone/dla.py) combines features across layers.
 
 #### Folder Structure
-Each architecture folder contains the following:
-- Model definitions and initialization scripts.
-- Pretrained weights (if applicable).
-- Usage examples documentation in a `README.md` file.
-```plaintext
-Example:
-arches/backbone
-│
-├── README.md
-├── resnet.py
-├── regnet.py
-├── dla.py
-```
-Refer to `arches/backbone/README.md` for an overview.
 
----
+The [backbone guide](arch/backbone/README.md) describes the available modules. The [shared code](arch/backbone/common.py) is in the same directory.
 
 ## 🔧 Utility Scripts
 
-This folder contains scripts for various utility functions like data processing, model evaluation, and visualization. Below is an overview of the available scripts:
-
 ### File Structure
-```plaintext
-utils/
-├── README.md                               # Documentation for utility scripts
-├── action_visualization.py                 # Visualize action predictions
-├── arch_visualization.py                   # Visualize model architectures
-├── data_visualization.py                   # Visualize dataset samples
-├── feature_manifold_visualization.py       # Visualize feature manifolds
-├── labels_visualization.py                 # Visualize labels and annotations
-├── xml_to_coco.py                          # Convert XML annotations to COCO format
-├── xml_vis.py                              # Visualize XML annotations
 
-Detailed usage instructions are in `utils/README.md`.
-
----
+The [utility guide](utils/README.md) covers scripts for data inspection, model visualization and label conversion. Examples include [action visualization](utils/action_visualization.py), [label visualization](utils/label_visualization.py) and [XML to COCO conversion](utils/xml2coco.py).
 
 ## 🚀 Quick Start
 
-Follow these steps to get started with the VisionRD AI Hackathon repository:
-
 ### 1. Clone the Repository
-First, clone this repository to your local machine:
-```bash
-git clone https://github.com/<your-username>/VisionRD-AI-Hackathon-2024.git
-cd VisionRD-AI-Hackathon-2024
+
+```sh
+git clone https://github.com/Me-AU/VRD-AI-Hackathon24.git
+cd VRD-AI-Hackathon24
 ```
 
 ### 2. Install dependencies
-```bash
-pip install -r requirements.txt
+
+For the synthetic fixture, use the CPU packages listed in [the boundary check](#reproduce-the-boundary-check). To explore the original hackathon tools, review the pinned requirements in a separate environment.
+
+```sh
+python -m pip install -r requirements.txt
 ```
 
 ### 3. Prepare the Dataset
-```plaintext
-VisionRD-AI-Hackathon-2024/
-└── data/
-    └── GTEA/
-```
 
-
-This markdown provides clear instructions for setting up the repository and starting the project, ensuring participants have a seamless onboarding experience. Start building your custom architectures, writing training & inference scripts, and logging your evaluations on tensorboard!!
-
+For your own experiments, supply paired feature and label files with matching sequence lengths. Set the mapping, feature and label paths in the [notebook](dataloader/test.ipynb) to match your local directories. The synthetic check generates its own inputs.
