@@ -2,7 +2,7 @@
 
 ## My contribution · Testing short clips in a training batch
 
-I planned the training workflow with my hackathon team and designed a check for a problem that shows up before the first model update. When two clips share a batch, how does the model know where the shorter one ends? I added a [test notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) to exercise the [team’s framewise action loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py). My [notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb) connects padded batches to a small temporal convolution network.
+I worked with our hackathon team on video action segmentation, from planning the training workflow to checking what a model learned from clips of different lengths. I wrote a [notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) that connects [our framewise loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py) to a small temporal convolution network. [See the notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb).
 
 [![Clip A has three labeled frames. Clip B has two, with its third position masked out and its target set to minus 100.](https://raw.githubusercontent.com/Me-AU/engineering-case-studies/main/assets/action-segmentation-batch.png)](https://github.com/Me-AU/engineering-case-studies/blob/main/cases/action-segmentation-batching.md)
 
