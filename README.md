@@ -2,9 +2,9 @@
 
 ## My contribution · Testing short clips in a training batch
 
-A framewise action model needs to learn when an action starts and ends. If padding is treated as a real label, the training loop can reward predictions on frames that never existed.
+Our VisionRD team designed a training pipeline to label actions frame by frame. To batch clips of different lengths, we had to pad the shorter clips and keep those extra frames out of the loss.
 
-I worked on the training design with our VisionRD hackathon team and wrote a [notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) connecting [our loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py) to a small temporal convolution network. [Notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb)
+I co-designed the training workflow and wrote a [notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) connecting [our loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py) to a small temporal convolution network. [Notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb)
 
 [![Clip A has three labeled frames. Clip B has two, with its third position masked out and its target set to minus 100.](https://raw.githubusercontent.com/Me-AU/engineering-case-studies/main/assets/action-segmentation-batch.png)](https://github.com/Me-AU/engineering-case-studies/blob/main/cases/action-segmentation-batching.md)
 
