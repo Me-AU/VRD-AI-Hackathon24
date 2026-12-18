@@ -2,7 +2,7 @@
 
 ## My contribution · Testing short clips in a training batch
 
-Our VisionRD team worked on temporal action segmentation, assigning an action to each frame of a video. The shortest clip in a batch can contribute labels for frames that never existed if the training loop treats padding as footage. In a batch of three-frame and two-frame clips, for example, only five of the six positions represent real frames.
+Our VisionRD team worked on temporal action segmentation, labeling each frame of a video with an action. Batch a three-frame clip with a two-frame clip and the training loop sees six positions for five real frames. Giving the extra position label zero would teach the model that padding is an example of the first action class.
 
 I co-designed the training workflow and wrote a [notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) connecting [our loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py) to a small temporal convolution network. [Notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb)
 
