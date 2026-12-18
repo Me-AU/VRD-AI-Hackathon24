@@ -2,7 +2,7 @@
 
 ## My contribution · Testing short clips in a training batch
 
-Our VisionRD hackathon team wanted to label the action in every frame of a video. A training batch can contain a three-frame clip and a two-frame clip. Without a mask, the third position in the shorter clip can teach the model an action that never happened.
+Our VisionRD team worked on temporal action segmentation, assigning an action to each frame of a video. The shortest clip in a batch can contribute labels for frames that never existed if the training loop treats padding as footage. In a batch of three-frame and two-frame clips, for example, only five of the six positions represent real frames.
 
 I co-designed the training workflow and wrote a [notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) connecting [our loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py) to a small temporal convolution network. [Notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb)
 
