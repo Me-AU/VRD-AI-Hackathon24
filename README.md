@@ -1,10 +1,12 @@
-# VisionRD AI Hackathon 2024 🧠💻
+# VisionRD AI Hackathon 2024 · Training on video clips of different lengths
+
+<a name="visionrd-ai-hackathon-2024-"></a>
 
 ## My contribution · Testing short clips in a training batch
 
-Our VisionRD team worked on temporal action segmentation, labeling each frame of a video with an action. Batch a three-frame clip with a two-frame clip and the training loop sees six positions for five real frames. Giving the extra position label zero would teach the model that padding is an example of the first action class.
+Our VisionRD team worked on temporal action segmentation, assigning an action to every video frame. I co-designed the training workflow and wrote a [notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) that connected [our loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py) to a small temporal convolution network. [Notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb)
 
-I co-designed the training workflow and wrote a [notebook and training loop](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/test.ipynb) connecting [our loader](https://github.com/Me-AU/VRD-AI-Hackathon24/blob/88a77f56739620126702271581703231bf4b83bb/dataloader/action_dataloader.py) to a small temporal convolution network. [Notebook commit](https://github.com/Me-AU/VRD-AI-Hackathon24/commit/88a77f56739620126702271581703231bf4b83bb)
+A batch containing clips of three and two frames has six positions for five real frames. If the training loop treats the last position as class zero, it learns an extra example of an action that never occurred. I checked how padding reaches the loss function.
 
 [![Clip A has three labeled frames. Clip B has two, with its third position masked out and its target set to minus 100.](https://raw.githubusercontent.com/Me-AU/engineering-case-studies/main/assets/action-segmentation-batch.png)](https://github.com/Me-AU/engineering-case-studies/blob/main/cases/action-segmentation-batching.md)
 
